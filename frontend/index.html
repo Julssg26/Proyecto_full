@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<!-- FILE: frontend/index.html -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFIS – Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .hidden { display: none !important; }
+    .tabs-section { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tab-section-btn {
+      padding: .45rem 1rem; border-radius: 6px; border: 2px solid #dde1e7;
+      background: #fff; font-weight: 600; cursor: pointer; font-size: .85rem;
+      transition: all .2s;
+    }
+    .tab-section-btn.active {
+      background: #c8102e; color: #fff; border-color: #c8102e;
+    }
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+    .filter-bar { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filter-bar .form-group { margin-bottom: 0; flex: 1; min-width: 180px; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div>
+      <div class="logo-text">IFIS</div>
+      <div class="sub-text">Tenaris Tamsa · Gestión de Flota</div>
+    </div>
+  </div>
+  <div class="navbar-right">
+    <span class="user-info" id="userInfo"></span>
+    <button id="btnLogout" class="btn btn-danger btn-sm">Logout</button>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="statTotal">—</div>
+      <div class="stat-label">Total Equipment</div>
+    </div>
+    <div class="stat-card" style="border-color:#00b894">
+      <div class="stat-val" id="statActive" style="color:#00b894">—</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card" style="border-color:#e17055">
+      <div class="stat-val" id="statMaint" style="color:#e17055">—</div>
+      <div class="stat-label">In Maintenance</div>
+    </div>
+    <div class="stat-card" style="border-color:#636e72">
+      <div class="stat-val" id="statInactive" style="color:#636e72">—</div>
+      <div class="stat-label">Inactive</div>
+    </div>
+  </div>
+
+  <!-- Section tabs -->
+  <div class="tabs-section">
+    <button class="tab-section-btn active" onclick="switchSection('equipment', this)">🔧 Equipment</button>
+    <button class="tab-section-btn" onclick="switchSection('maintenance', this)">📋 Maintenance</button>
+  </div>
+
+  <!-- ══ EQUIPMENT SECTION ══ -->
+  <div id="section-equipment" class="section-panel active">
+    <div id="alertEquip" class="alert alert-hidden"></div>
+
+    <div class="row">
+      <!-- Create form -->
+      <div class="col" style="max-width:340px">
+        <div class="card">
+          <div class="card-header"><h2>➕ Add Equipment</h2></div>
+          <form id="equipForm">
+            <div class="form-group">
+              <label>Code *</label>
+              <input id="eCode" type="text" placeholder="EQ-001" required />
+            </div>
+            <div class="form-group">
+              <label>Type *</label>
+              <input id="eType" type="text" placeholder="Crane, Forklift…" required />
+            </div>
+            <div class="form-group">
+              <label>Model *</label>
+              <input id="eModel" type="text" placeholder="Model name" required />
+            </div>
+            <div class="form-group">
+              <label>Area</label>
+              <input id="eArea" type="text" placeholder="Production Zone A" />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="eStatus">
+                <option value="active">Active</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Hours Used</label>
+              <input id="eHours" type="number" min="0" step="0.1" placeholder="0" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Equipment</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="col">
+        <div class="card">
+          <div class="card-header"><h2>📦 Equipment List</h2></div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Code</th><th>Type</th><th>Model</th>
+                  <th>Area</th><th>Status</th><th>Hours</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="equipmentBody">
+                <tr><td colspan="8" class="empty-state">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /equipment section -->
+
+  <!-- ══ MAINTENANCE SECTION ══ -->
+  <div id="section-maintenance" class="section-panel">
+    <div id="alertMaint" class="alert alert-hidden"></div>
+
+    <div class="row">
+      <!-- Create form -->
+      <div class="col" style="max-width:340px">
+        <div class="card">
+          <div class="card-header"><h2>➕ Add Maintenance</h2></div>
+          <form id="maintForm">
+            <div class="form-group">
+              <label>Equipment *</label>
+              <select id="mEquipmentId" required>
+                <option value="">-- Select Equipment --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Description *</label>
+              <textarea id="mDescription" placeholder="Describe the maintenance task…" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Date *</label>
+              <input id="mDate" type="date" required />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="mStatus">
+                <option value="pending">Pending</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cost (USD)</label>
+              <input id="mCost" type="number" min="0" step="0.01" placeholder="0.00" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Record</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="col">
+        <div class="card">
+          <div class="card-header"><h2>🛠️ Maintenance Records</h2></div>
+          <!-- Filter bar -->
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>Filter by Equipment</label>
+              <select id="filterEquipId">
+                <option value="">-- All --</option>
+              </select>
+            </div>
+            <button id="btnFilterMaint" class="btn btn-primary">Filter</button>
+            <button id="btnClearFilter" class="btn btn-warning">Clear</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Equipment</th><th>Description</th>
+                  <th>Date</th><th>Status</th><th>Cost</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="maintBody">
+                <tr><td colspan="7" class="empty-state">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /maintenance section -->
+
+</div><!-- /container -->
+
+<!-- ══ EDIT EQUIPMENT MODAL ══ -->
+<div id="modalEquip" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Equipment</h3>
+      <button class="modal-close" onclick="closeModal('modalEquip')">×</button>
+    </div>
+    <form id="editEquipForm">
+      <input id="editEId" type="hidden" />
+      <div class="form-group"><label>Code</label>
+        <input id="editECode" type="text" required /></div>
+      <div class="form-group"><label>Type</label>
+        <input id="editEType" type="text" required /></div>
+      <div class="form-group"><label>Model</label>
+        <input id="editEModel" type="text" required /></div>
+      <div class="form-group"><label>Area</label>
+        <input id="editEArea" type="text" /></div>
+      <div class="form-group"><label>Status</label>
+        <select id="editEStatus">
+          <option value="active">Active</option>
+          <option value="maintenance">Maintenance</option>
+          <option value="inactive">Inactive</option>
+        </select></div>
+      <div class="form-group"><label>Hours Used</label>
+        <input id="editEHours" type="number" min="0" step="0.1" /></div>
+      <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:.5rem">
+        <button type="button" class="btn btn-warning" onclick="closeModal('modalEquip')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══ EDIT MAINTENANCE MODAL ══ -->
+<div id="modalMaint" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Maintenance</h3>
+      <button class="modal-close" onclick="closeModal('modalMaint')">×</button>
+    </div>
+    <form id="editMaintForm">
+      <input id="editMId" type="hidden" />
+      <div class="form-group"><label>Equipment</label>
+        <select id="editMEquipmentId"></select></div>
+      <div class="form-group"><label>Description</label>
+        <textarea id="editMDescription" required></textarea></div>
+      <div class="form-group"><label>Date</label>
+        <input id="editMDate" type="date" required /></div>
+      <div class="form-group"><label>Status</label>
+        <select id="editMStatus">
+          <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select></div>
+      <div class="form-group"><label>Cost (USD)</label>
+        <input id="editMCost" type="number" min="0" step="0.01" /></div>
+      <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:.5rem">
+        <button type="button" class="btn btn-warning" onclick="closeModal('modalMaint')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+  function switchSection(name, btn) {
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-section-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    btn.classList.add('active');
+
+    // Populate filter dropdown when switching to maintenance
+    if (name === 'maintenance') {
+      const filterSel = document.getElementById('filterEquipId');
+      const mainSel   = document.getElementById('mEquipmentId');
+      const opts = Array.from(mainSel.options).slice(1).map(o => o.outerHTML).join('');
+      filterSel.innerHTML = '<option value="">-- All --</option>' + opts;
+    }
+  }
+</script>
+</body>
+</html>

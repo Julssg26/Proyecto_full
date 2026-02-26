@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- FILE: frontend/login.html -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFIS – Login</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .tab-bar { display: flex; margin-bottom: 1.5rem; border-bottom: 2px solid #dde1e7; }
+    .tab-btn {
+      flex: 1; padding: .65rem; background: none; border: none;
+      font-size: .9rem; font-weight: 600; cursor: pointer; color: #636e72;
+      border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .2s;
+    }
+    .tab-btn.active { color: #c8102e; border-bottom-color: #c8102e; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <h1>IFIS</h1>
+      <p>Tenaris Tamsa · Gestión de Flota Interna</p>
+    </div>
+
+    <div class="tab-bar">
+      <button id="tabLogin"    class="tab-btn active">Login</button>
+      <button id="tabRegister" class="tab-btn">Register</button>
+    </div>
+
+    <div id="alert" class="alert alert-hidden"></div>
+
+    <!-- ── LOGIN FORM ── -->
+    <form id="loginForm" autocomplete="off">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="user@tenaris.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••" required />
+      </div>
+      <button type="submit" id="btnLogin" class="btn btn-primary btn-block">Sign In</button>
+      <p style="text-align:center; margin-top:.75rem; font-size:.78rem; color:var(--muted)">
+        🔐 Se enviará un código de verificación a tu correo
+      </p>
+    </form>
+
+    <!-- ── REGISTER FORM ── -->
+    <form id="registerForm" class="hidden" autocomplete="off">
+      <div class="form-group">
+        <label for="rName">Full Name</label>
+        <input id="rName" type="text" placeholder="John Doe" required />
+      </div>
+      <div class="form-group">
+        <label for="rEmail">Email</label>
+        <input id="rEmail" type="email" placeholder="user@tenaris.com" required />
+      </div>
+      <div class="form-group">
+        <label for="rPassword">Password (min 6 chars)</label>
+        <input id="rPassword" type="password" placeholder="••••••" required />
+      </div>
+      <div class="form-group">
+        <label for="rRole">Role</label>
+        <select id="rRole">
+          <option value="operator">Operator</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button type="submit" id="btnRegister" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>
